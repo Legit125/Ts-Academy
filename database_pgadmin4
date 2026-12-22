@@ -1,0 +1,57 @@
+crud operation using PgAdmin and protgresql
+  
+--GET ALL REQUEST / READ REQUEST
+select * from users
+
+--GET OR READ A PARTICULAR ID REQUEST
+select * from users where id = 2
+select * from users where gender = 'male'
+select * from users where email like '12'
+
+
+--CREATING TABLE
+CREATE TABLE users 
+(
+id SERIAL PRIMARY KEY,
+username VARCHAR(30) NOT NULL UNIQUE,
+email VARCHAR(100) NOT NULL UNIQUE,
+password VARCHAR(255) NOT NULL,
+phone VARCHAR(15) NULL,
+gender VARCHAR(10) NOT NULL,
+address VARCHAR(255) NOT NULL,
+location VARCHAR(150) NOT NULL,
+referer VARCHAR(20) NOT NULL
+)
+
+--adding more collums to the existing table datas
+ALTER TABLE users ADD COLUMN location VARCHAR(150) NULL
+ALTER TABLE users ADD COLUMN referer VARCHAR(150) NOT NULL DEFAULT 'Unknown';
+
+
+--INSERTING DATA / CREATE DATA
+Insert into users(
+username,
+email,
+password,
+phone,
+gender,
+address,
+location,
+referer
+) VALUES
+(
+'Mcee123',
+'cme12@gmail.com',
+'156762345',
+'712345675854367',
+'female',
+'ven21 vght njh gyuiii',
+'ddcghh ghjunj jfgdxfsdf',
+'fguytS456GGFDJDD'
+)
+
+--UPDATING
+update users set email = 'right54sgfchdxdc@gail.com' where id = 2
+
+--DELETING
+delete from users where id = 3
