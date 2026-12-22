@@ -55,3 +55,94 @@ update users set email = 'right54sgfchdxdc@gail.com' where id = 2
 
 --DELETING
 delete from users where id = 3
+
+
+CREATE TABLE users
+
+USE ogaChow;
+(
+id INT AUTO_INCREMENT PRIMARY KEY,
+username varchar(15) NOT NULL,
+email varchar(100) NOT NULL,
+password varchar(50) NOT NULL,
+phone varchar(11) NULL,
+gender varchar(8)NOT NULL,
+address varchar(100) NOT NULL,
+created_at TIMESTAMP DEFAULT,
+updated_at TIMESTAMP DEFAULT
+)
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(30) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    phone VARCHAR(15) NULL,
+    gender VARCHAR(10) NOT NULL,
+    address VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+The SQL statement has a few syntax errors and security limitations. Here is the corrected version for MySQL/MariaDB, along with key improvements:
+What Was Fixed & Improved
+
+• Database Selection: Separated USE ogaChow; from the CREATE TABLE statement and removed the misplaced comma.
+• Timestamps: Completed the DEFAULT clauses with CURRENT_TIMESTAMP and added ON UPDATE CURRENT_TIMESTAMP so updated_at updates automatically when a row changes.
+• Password Length: Increased password from VARCHAR(50) to VARCHAR(255) to safely store modern password hashes (like bcrypt or Argon2, which are 60+ characters).
+• Unique Constraints: Added UNIQUE to username and email to prevent duplicate accounts.
+• Column Sizes: Expanded username (to 30), phone (to 15, to accommodate international codes like +234), and address (to 255) so valid user data isn't cut off.
+
+  
+this is the responds i got after updating the code, ERROR:  syntax error at or near "USE"
+LINE 1: USE ogaChow;
+        ^ 
+
+SQL state: 42601
+Character: 1
+
+PostgreSQL does not support the USE command, which is why you are getting a syntax error at or near "USE" (SQL state: 42601).
+That syntax (USE ogaChow;) works in MySQL or SQL Server, but in PostgreSQL (which you are using, based on the error format), you switch databases differently depending on how you are connecting:
+
+1. Using a GUI Tool (pgAdmin, DBeaver, DataGrip, etc.)
+
+• Delete the USE ogaChow; line from your script.
+• Select the ogaChow database directly in your tool's sidebar or dropdown menu, then open a new Query Tool/Editor window for that specific database and run the rest of your SQL code.
+
+2. Using the Command Line (psql)
+
+• Replace USE ogaChow; with the psql meta-command:sql
+\c ogaChow
+Use code with caution.
+(Note: Do not put a semicolon at the end of \c commands).
+
+3. Connecting via Backend Code (Node.js, Python, PHP, etc.)
+
+• Remove USE ogaChow; from your SQL query string.
+• Specify ogaChow as the database parameter inside your connection configuration or connection string (e.g., postgresql://user:password@localhost:5432/ogaChow).
+                                                                                                       
+ PostgreSQL does not support ON UPDATE CURRENT_TIMESTAMP inside a table definition (this is another MySQL-only feature).
+To fix the immediate syntax error, remove ON UPDATE CURRENT_TIMESTAMP from your column definition so it reads:
+sql
+updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+Use code with caution.
+
+How to Make updated_at Auto-Update in PostgreSQL
+
+If you still want PostgreSQL to automatically update that timestamp whenever a row changes, you need to create a reusable trigger function and attach it to your table after creating it:
+1. Create the trigger function (run this once in your database):
+sql
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+   NEW.updated_at = NOW();
+   RETURN NEW;
+END;
+$$ language 'plpgsql';
+Use code with caution.
+2. Attach the trigger to your table (replace your_table_name with the actual name of your table):
+sql
+CREATE TRIGGER update_your_table_name_updated_at
+BEFORE UPDATE ON your_table_name
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at_column();                                                                                                      
